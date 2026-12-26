@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PaneKeys</RootNamespace>
+    <AssemblyName>PaneKeys.Core</AssemblyName>
+    <Description>Placement math, configuration, and Win32 window control for PaneKeys.</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- The light look. Every key exists in both Light.xaml and Dark.xaml. -->
+  <SolidColorBrush x:Key="WindowBrush" Color="#F3F4F6"/>
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="FieldBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="FieldBorderBrush" Color="#C5CAD3"/>
+  <SolidColorBrush x:Key="LineBrush" Color="#E2E5EA"/>
+  <SolidColorBrush x:Key="TextBrush" Color="#1B1F24"/>
+  <SolidColorBrush x:Key="MutedBrush" Color="#5E6772"/>
+  <SolidColorBrush x:Key="CardLabelBrush" Color="#252C35"/>
+  <SolidColorBrush x:Key="DangerBrush" Color="#7A1610"/>
+  <SolidColorBrush x:Key="DangerHoverBrush" Color="#FDECEC"/>
+  <SolidColorBrush x:Key="HoverBrush" Color="#E2E5EA"/>
+  <SolidColorBrush x:Key="AccentBrush" Color="#0F6CBD"/>
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#0B5CA5"/>
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="#094C8A"/>
+  <SolidColorBrush x:Key="AccentLineBrush" Color="#0F6CBD"/>
+  <SolidColorBrush x:Key="AccentTintBrush" Color="#E8F1FB"/>
+  <SolidColorBrush x:Key="ScrollThumbBrush" Color="#C2C7CF"/>
+</ResourceDictionary>

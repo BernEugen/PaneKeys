@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\App.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RootNamespace>PaneKeys</RootNamespace>
+    <AssemblyName>PaneKeys</AssemblyName>
+    <!-- User environment variables must not choose the code that an administrator copy loads. -->
+    <AppHostDotNetSearch>Global</AppHostDotNetSearch>
+    <StartupHookSupport>false</StartupHookSupport>
+    <Version>1.0.0</Version>
+    <Product>PaneKeys</Product>
+    <Description>Resize and place the active window with global shortcuts.</Description>
+  </PropertyGroup>
+
+  <!-- Used by build-release.ps1. Standalone brings .NET along, for the installer. Portable does too and keeps its
+       settings beside the program. The native files stay beside the exe, because putting them in it would unpack
+       them to the temporary folder on every PC. -->
+  <PropertyGroup Condition="'$(Portable)' == 'true'">
+    <Standalone>true</Standalone>
+    <DefineConstants>$(DefineConstants);PORTABLE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Standalone)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PaneKeys.Core\PaneKeys.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\App.ico" />
+  </ItemGroup>
+</Project>

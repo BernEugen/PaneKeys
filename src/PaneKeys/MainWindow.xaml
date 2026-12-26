@@ -1,0 +1,528 @@
+<Window x:Class="PaneKeys.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:PaneKeys.ViewModels"
+        Title="PaneKeys"
+        Width="760"
+        Height="700"
+        MinWidth="640"
+        MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI"
+        FontSize="14"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        Icon="Assets/App.ico"
+        PreviewMouseDown="Window_PreviewMouseDown">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolVis"/>
+    <vm:CardColorBrushConverter x:Key="CardColorBrush"/>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <Grid Grid.Row="0" Margin="20,18,20,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+        <TextBlock Text="PaneKeys" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
+        <CheckBox Content="Dark"
+                  IsChecked="{Binding ColorSettings.Dark}"
+                  VerticalAlignment="Center"
+                  Margin="0,0,20,0"
+                  ToolTip="Dark mode"/>
+        <TextBlock Text="Colors" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+        <Slider Width="120"
+                Margin="10,0,0,0"
+                VerticalAlignment="Center"
+                Minimum="{Binding ColorSettings.Minimum, Mode=OneTime}"
+                Maximum="{Binding ColorSettings.Maximum, Mode=OneTime}"
+                Value="{Binding ColorSettings.Strength, Mode=TwoWay}"
+                TickFrequency="5"
+                IsSnapToTickEnabled="True"
+                SmallChange="5"
+                LargeChange="20"
+                ToolTip="How strong the card and group colors are, from pale to vivid"
+                AutomationProperties.Name="Color strength"/>
+      </StackPanel>
+      <Button Grid.Column="2"
+              Content="Add shortcut"
+              Command="{Binding AddCommand}"
+              Style="{StaticResource PrimaryButton}"
+              VerticalAlignment="Center"
+              AutomationProperties.Name="Add shortcut"/>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1"
+                  Margin="20,0,12,0"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,8,0">
+        <TextBlock Text="No shortcuts yet. Add one to move the active window."
+                   Margin="0,4,0,12"
+                   Foreground="{DynamicResource MutedBrush}"
+                   Visibility="{Binding HasNoItems, Converter={StaticResource BoolVis}}"/>
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemContainerStyle>
+            <Style TargetType="ContentPresenter">
+              <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            </Style>
+          </ItemsControl.ItemContainerStyle>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:GroupViewModel}">
+              <StackPanel Margin="0,0,0,6">
+                <Border Background="{Binding Brush}"
+                        BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="6,5,8,5"
+                        Margin="0,0,0,8">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Button Style="{StaticResource MoveButton}"
+                          Foreground="{DynamicResource CardLabelBrush}"
+                          Command="{Binding ToggleCommand}"
+                          Padding="6,4"
+                          ToolTip="Fold or unfold this group"
+                          AutomationProperties.Name="Fold or unfold group">
+                    <TextBlock Text="{Binding ToggleGlyph}"
+                               FontSize="18"
+                               Width="18"
+                               TextAlignment="Center"
+                               VerticalAlignment="Center"/>
+                  </Button>
+                  <!-- The empty part of the header folds the group too. It lies under the name and the count, and stops
+                       before ▲ ▼, so a miss there does not fold. A click takes the focus, which keeps a name being
+                       typed. Tab skips it, because the arrow does the same. -->
+                  <Button Grid.Column="1"
+                          Grid.ColumnSpan="2"
+                          Margin="0,-5"
+                          Command="{Binding ToggleCommand}"
+                          Cursor="Hand"
+                          IsTabStop="False"
+                          FocusVisualStyle="{x:Null}"
+                          AutomationProperties.Name="Fold or unfold group by its header">
+                    <Button.Template>
+                      <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent"/>
+                      </ControlTemplate>
+                    </Button.Template>
+                  </Button>
+                  <TextBox Grid.Column="1"
+                           Text="{Binding Name}"
+                           Margin="4,0,8,0"
+                           Padding="4,3"
+                           MinHeight="28"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}"
+                           Background="Transparent"
+                           BorderThickness="0,0,0,1"
+                           BorderBrush="Transparent"
+                           HorizontalAlignment="Left"
+                           MinWidth="60"
+                           ToolTip="Group name. Click to rename. Clear it to use the color's name."
+                           AutomationProperties.Name="Group name">
+                    <TextBox.Style>
+                      <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                        <Style.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Cursor" Value="IBeam"/>
+                          </Trigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBox.Style>
+                  </TextBox>
+                  <TextBlock Grid.Column="2"
+                             Text="{Binding CountText}"
+                             IsHitTestVisible="False"
+                             Foreground="{DynamicResource CardLabelBrush}"
+                             VerticalAlignment="Center"/>
+                  <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
+                    <Button Content="▲"
+                            Style="{StaticResource MoveButton}"
+                          Foreground="{DynamicResource CardLabelBrush}"
+                            Command="{Binding DataContext.MoveGroupUpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding}"
+                            ToolTip="Move this group up"
+                            AutomationProperties.Name="Move group up"/>
+                    <Button Content="▼"
+                            Style="{StaticResource MoveButton}"
+                          Foreground="{DynamicResource CardLabelBrush}"
+                            Command="{Binding DataContext.MoveGroupDownCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding}"
+                            ToolTip="Move this group down"
+                            AutomationProperties.Name="Move group down"/>
+                  </StackPanel>
+                </Grid>
+                </Border>
+        <ItemsControl ItemsSource="{Binding Items}"
+                      Visibility="{Binding IsExpanded, Converter={StaticResource BoolVis}}">
+          <ItemsControl.ItemContainerStyle>
+            <Style TargetType="ContentPresenter">
+              <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            </Style>
+          </ItemsControl.ItemContainerStyle>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Background="{Binding CardBrush}">
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                    <Setter Property="CornerRadius" Value="8"/>
+                    <Setter Property="Padding" Value="14"/>
+                    <Setter Property="Margin" Value="0,0,0,10"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Enabled}" Value="False">
+                        <Setter Property="Opacity" Value="0.72"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+                <StackPanel>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox Content="On"
+                              IsChecked="{Binding Enabled}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,10,0"
+                              ToolTip="Turn this shortcut on or off"/>
+                    <TextBox Grid.Column="1"
+                             Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Name shown on this card"/>
+                    <ComboBox Grid.Column="2"
+                              Width="118"
+                              Margin="8,0,0,0"
+                              VerticalAlignment="Center"
+                              ItemsSource="{Binding Source={x:Static vm:OptionLists.CardColors}}"
+                              SelectedItem="{Binding ColorOption, Mode=TwoWay}"
+                              ToolTip="Card color. Cards with the same color form a group."
+                              AutomationProperties.Name="Card color">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                          <StackPanel Orientation="Horizontal">
+                            <Border Width="16"
+                                    Height="16"
+                                    CornerRadius="4"
+                                    BorderBrush="{DynamicResource FieldBorderBrush}"
+                                    BorderThickness="1"
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center">
+                              <Border.Background>
+                                <MultiBinding Converter="{StaticResource CardColorBrush}">
+                                  <Binding Path="Value"/>
+                                  <Binding Path="DataContext.ColorSettings.Strength"
+                                           RelativeSource="{RelativeSource AncestorType=ComboBox}"/>
+                                  <Binding Path="DataContext.ColorSettings.Dark"
+                                           RelativeSource="{RelativeSource AncestorType=ComboBox}"/>
+                                </MultiBinding>
+                              </Border.Background>
+                            </Border>
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
+                      <Button Content="▲"
+                              Style="{StaticResource MoveButton}"
+                              Foreground="{DynamicResource CardLabelBrush}"
+                              Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                              CommandParameter="{Binding}"
+                              ToolTip="Move this card up in its group"
+                              AutomationProperties.Name="Move up"/>
+                      <Button Content="▼"
+                              Style="{StaticResource MoveButton}"
+                              Foreground="{DynamicResource CardLabelBrush}"
+                              Command="{Binding DataContext.MoveDownCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                              CommandParameter="{Binding}"
+                              ToolTip="Move this card down in its group"
+                              AutomationProperties.Name="Move down"/>
+                    </StackPanel>
+                    <Button Grid.Column="4"
+                            Content="Remove"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource QuietButton}"
+                            Foreground="{DynamicResource DangerBrush}"
+                            Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding}"/>
+                  </Grid>
+
+                  <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="92"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Shortcut" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                    <Button Grid.Column="1"
+                            HorizontalAlignment="Left"
+                            Style="{StaticResource RecordButton}"
+                            Tag="record"
+                            Click="RecordHotkey_Click"
+                            Content="{Binding HotkeyButtonText}"
+                            ToolTip="Click, then press the new shortcut. Esc cancels."
+                            AutomationProperties.Name="Record shortcut"/>
+                  </Grid>
+
+                  <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="92"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Action" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="280"
+                              ItemsSource="{Binding Source={x:Static vm:OptionLists.Actions}}"
+                              DisplayMemberPath="Label"
+                              SelectedItem="{Binding ActionOption, Mode=TwoWay}"
+                              ToolTip="{Binding ActionDescription}"/>
+                  </Grid>
+
+                  <StackPanel Orientation="Horizontal"
+                              Margin="0,10,0,0"
+                              Visibility="{Binding ShowCenterVertical, Converter={StaticResource BoolVis}}">
+                    <TextBlock Text="Vertical" Width="72" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                    <ComboBox Width="120"
+                              ItemsSource="{Binding Source={x:Static vm:OptionLists.Vertical}}"
+                              DisplayMemberPath="Label"
+                              SelectedItem="{Binding VerticalOption, Mode=TwoWay}"/>
+                  </StackPanel>
+
+                  <StackPanel Orientation="Horizontal"
+                              Margin="0,10,0,0"
+                              Visibility="{Binding ShowCorner, Converter={StaticResource BoolVis}}">
+                    <TextBlock Text="Corner" Width="72" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                    <ComboBox Width="120"
+                              ItemsSource="{Binding Source={x:Static vm:OptionLists.Corners}}"
+                              DisplayMemberPath="Label"
+                              SelectedItem="{Binding CornerOption, Mode=TwoWay}"/>
+                  </StackPanel>
+
+                  <Grid Margin="0,10,0,0"
+                        Visibility="{Binding ShowResizeSettings, Converter={StaticResource BoolVis}}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="92"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Step" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                    <Slider Grid.Column="1"
+                            Width="240"
+                            VerticalAlignment="Center"
+                            Minimum="{Binding ResizeSettings.Minimum, Mode=OneTime}"
+                            Maximum="{Binding ResizeSettings.Maximum, Mode=OneTime}"
+                            Value="{Binding ResizeSettings.Percent, Mode=TwoWay}"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            SmallChange="1"
+                            LargeChange="5"
+                            ToolTip="How much one press changes the size. Shared by all Grow and Shrink cards."
+                            AutomationProperties.Name="Resize step in percent"/>
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding ResizeSettings.Label}"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center"/>
+                  </Grid>
+
+                  <StackPanel Orientation="Horizontal"
+                              Margin="0,10,0,0"
+                              Visibility="{Binding ShowResizeSettings, Converter={StaticResource BoolVis}}">
+                    <TextBlock Text="Hold" Width="92" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                    <CheckBox Content="Repeat while held, after"
+                              IsChecked="{Binding ResizeSettings.RepeatWhileHeld}"
+                              VerticalAlignment="Center"
+                              VerticalContentAlignment="Center"
+                              ToolTip="Keep the shortcut held to keep changing the size. Shared by all Grow and Shrink cards."/>
+                    <Slider Width="160"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            IsEnabled="{Binding ResizeSettings.RepeatWhileHeld}"
+                            Minimum="{Binding ResizeSettings.MinimumHoldDelay, Mode=OneTime}"
+                            Maximum="{Binding ResizeSettings.MaximumHoldDelay, Mode=OneTime}"
+                            Value="{Binding ResizeSettings.HoldDelayMs, Mode=TwoWay}"
+                            TickFrequency="100"
+                            IsSnapToTickEnabled="True"
+                            SmallChange="100"
+                            LargeChange="200"
+                            ToolTip="How long to hold the keys before the size starts repeating"
+                            AutomationProperties.Name="Hold delay in milliseconds"/>
+                    <TextBlock Text="{Binding ResizeSettings.HoldDelayLabel}"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center"/>
+                  </StackPanel>
+
+                  <WrapPanel Margin="0,10,0,0" Visibility="{Binding ShowSizeFields, Converter={StaticResource BoolVis}}">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,18,8">
+                      <TextBlock Text="Width" Width="72" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                      <TextBox Width="88" Text="{Binding WidthText, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,8,8">
+                      <TextBlock Text="Height" Width="72" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                      <TextBox Width="88" Text="{Binding HeightText, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding SizeUnit}" MinWidth="18" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}" Margin="0,0,18,8"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,18,8">
+                      <TextBlock Text="Scaling" Width="72" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                      <ComboBox Width="180"
+                                ItemsSource="{Binding Source={x:Static vm:OptionLists.Scaling}}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding ScalingOption, Mode=TwoWay}"
+                                ToolTip="{Binding ScalingDescription}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,18,8">
+                      <TextBlock Text="Horizontal" Width="72" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                      <ComboBox Width="120"
+                                ItemsSource="{Binding Source={x:Static vm:OptionLists.Horizontal}}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding HorizontalOption, Mode=TwoWay}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                      <TextBlock Text="Vertical" Width="72" VerticalAlignment="Center" Foreground="{DynamicResource CardLabelBrush}"/>
+                      <ComboBox Width="120"
+                                ItemsSource="{Binding Source={x:Static vm:OptionLists.Vertical}}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding VerticalOption, Mode=TwoWay}"/>
+                    </StackPanel>
+                  </WrapPanel>
+
+                  <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,8,0,0">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Error}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="2" Margin="20,8,20,16" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8">
+      <Border.Style>
+        <Style TargetType="Border">
+          <Setter Property="Padding" Value="12,10"/>
+          <Style.Triggers>
+            <!-- Folded: only the Details button, with the panel just a little taller than it. -->
+            <DataTrigger Binding="{Binding DetailsExpanded}" Value="False">
+              <Setter Property="Padding" Value="8,3"/>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+      <StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                      Visibility="{Binding DetailsExpanded, Converter={StaticResource BoolVis}}">
+            <TextBlock Text="Shortcuts and groups" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <Button Content="Export…"
+                    Click="Export_Click"
+                    Style="{StaticResource LinkButton}"
+                    ToolTip="Save all shortcuts, groups, and their settings to a file"/>
+            <Button Content="Import…"
+                    Click="Import_Click"
+                    Style="{StaticResource LinkButton}"
+                    ToolTip="Replace all shortcuts and groups with the ones from a file"/>
+          </StackPanel>
+          <Button Grid.Column="1"
+                  Content="About"
+                  Click="About_Click"
+                  Margin="10,0,0,0"
+                  VerticalAlignment="Top"
+                  Style="{StaticResource LinkButton}"/>
+          <Button Grid.Column="2"
+                  Content="{Binding DetailsToggleText}"
+                  Command="{Binding ToggleDetailsCommand}"
+                  Margin="4,0,0,0"
+                  VerticalAlignment="Top"
+                  Style="{StaticResource LinkButton}"
+                  ToolTip="{Binding Status}"
+                  AutomationProperties.Name="Show or hide details"/>
+        </Grid>
+        <StackPanel Visibility="{Binding DetailsExpanded, Converter={StaticResource BoolVis}}">
+        <!-- Only while there is something to say, such as the result of an import. -->
+        <TextBlock Text="{Binding Notice}"
+                   TextWrapping="Wrap"
+                   Margin="0,6,0,0"
+                   Foreground="{DynamicResource TextBrush}"
+                   Visibility="{Binding HasNotice, Converter={StaticResource BoolVis}}"/>
+        <CheckBox Content="Start with Windows (in the tray)"
+                  IsChecked="{Binding StartWithWindows}"
+                  Margin="0,8,0,0"
+                  ToolTip="Starts PaneKeys without administrator rights when you sign in"/>
+        <CheckBox Content="As administrator, to also move windows of apps that run as administrator"
+                  IsChecked="{Binding StartAsAdministrator}"
+                  IsEnabled="{Binding CanChangeStartAsAdministrator}"
+                  Margin="24,6,0,0"
+                  ToolTip="Adds a Task Scheduler task. Changing it asks for administrator approval once."/>
+        <TextBlock Text="{Binding ProtectedFolderNote}"
+                   TextWrapping="Wrap"
+                   Margin="48,4,0,0"
+                   Foreground="{DynamicResource MutedBrush}"
+                   Visibility="{Binding ShowProtectedFolderNote, Converter={StaticResource BoolVis}}"/>
+        <Grid Margin="0,8,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding ElevationLine}"
+                     VerticalAlignment="Center"
+                     TextWrapping="Wrap"
+                     Foreground="{DynamicResource MutedBrush}"/>
+          <Button Grid.Column="1"
+                  Content="Restart as administrator"
+                  Margin="10,0,0,0"
+                  Style="{StaticResource LinkButton}"
+                  Click="RestartElevated_Click"
+                  Visibility="{Binding CanRestartElevated, Converter={StaticResource BoolVis}}"/>
+        </Grid>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

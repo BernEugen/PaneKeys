@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <title>PaneKeys</title>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="#0A4A85"/>
+  <rect x="8" y="4" width="48" height="47" rx="11" fill="#2F8FE0"/>
+  <rect x="17" y="13" width="30" height="28" rx="4" fill="#FFFFFF"/>
+  <path d="M17 21V17a4 4 0 0 1 4-4H43a4 4 0 0 1 4 4V21Z" fill="#0A4A85"/>
+</svg>
