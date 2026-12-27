@@ -6,7 +6,7 @@
 
 **Put the active window exactly where you want it with one keyboard shortcut.**
 
-Free and open source · Windows 10 & 11 (x64) · Works offline
+Free and open source · Windows 10 & 11 (x64) · No telemetry
 
 **[↓ Download PaneKeys](https://github.com/BernEugen/PaneKeys/releases/latest)** &nbsp; · &nbsp; [User guide](docs/app.md) &nbsp; · &nbsp; [Report a bug](https://github.com/BernEugen/PaneKeys/issues)
 
